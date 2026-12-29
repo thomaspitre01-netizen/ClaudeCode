@@ -56,6 +56,9 @@ class Suumo(Source):
     FLAT_MAX_PRICE = 30_000_000
     FLAT_MAX_WALK = 15
     FLAT_STATIONS = ('吉祥寺', '高円寺', '中野', '鎌倉', '三鷹')   # 中野 also matches 東中野/新中野, 鎌倉 北鎌倉
+    # Buildings Thomas is watching (29 Dec 2026: Forme Tomino Kichijoji, 吉祥寺本町2-17-7):
+    # their cards are always kept, whatever the apartment price and walk limits.
+    WATCH_RE = re.compile(r'フォルム.?トミノ')
 
     def search_targets(self, munis, categories=('detached_house', 'land', 'condominium')):
         out = []
@@ -125,6 +128,8 @@ class Suumo(Source):
         if 'fmlg=' in href:
             return 'nearby suggestion'
         fields = self._card_fields(card)
+        if self.WATCH_RE.search(fields.get('物件名') or ''):
+            return None
         if self.KICHIJOJI in (self._page_url or '') and not self.COMMERCIAL_RE.search(fields.get('物件名') or ''):
             return 'Kichijoji page: not a shop or office'
         price = self._card_price(card)
